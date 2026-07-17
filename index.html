@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Label Cek Barang</title>
+
+<style>
+html, body {
+    background: #f0f0f0;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    height: auto !important;
+}
+
+body {
+    padding: 15px;
+}
+
+.form-container {
+    max-width: 420px;
+    margin: auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    margin-top: 0;
+}
+
+input, textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-bottom: 12px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+textarea {
+    height: 150px;
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    font-size: 18px;
+    cursor: pointer;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+/* Style khusus Label yang akan dicetak */
+.label {
+    width: 80mm;
+    background: #fff;
+    border: 2px solid #000;
+    margin: auto;
+    box-sizing: border-box;
+    display: none;
+}
+
+.judul {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    border-bottom: 2px solid #000;
+    padding: 10px;
+}
+
+.section {
+    padding: 12px;
+}
+
+.kotak {
+    border: 2px solid #000;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 15px;
+    height: auto !important;
+    min-height: 28px;
+    word-wrap: break-word;
+}
+
+.garis {
+    border-top: 3px dashed #000;
+    margin: 15px 0;
+}
+
+ul {
+    margin: 0;
+    padding-left: 22px;
+}
+
+li {
+    margin-bottom: 6px;
+    font-size: 16px;
+}
+
+/* Mengembalikan form input setelah cetak selesai */
+.btn-kembali {
+    display: none;
+    max-width: 80mm;
+    margin: 20px auto 0 auto;
+    background: #6c757d;
+}
+
+/* CSS Perintah Cetak Resmi untuk memicu Auto-Cut */
+@media print {
+    @page {
+        margin: 0;
+        size: auto;
+    }
+    html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    .form-container, .btn-kembali {
+        display: none !important;
+    }
+    .label {
+        display: block !important;
+        border: 2px solid #000 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        page-break-inside: avoid;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- Container Form Input -->
+<div id="inputArea" class="form-container">
+    <h2>LABEL BARANG FF</h2>
+    <input id="pembeli" placeholder="Nama Pembeli">
+    <input id="repack" placeholder="Nama Repack">
+    <textarea id="isi" placeholder="Satu barang setiap baris..."></textarea>
+    <button onclick="buatLabel()">BUAT LABEL & CETAK</button>
+</div>
+
+<!-- Area Hasil Label -->
+<div id="hasilLabel" class="label">
+    <div class="judul">LABEL CEK BARANG</div>
+    <div class="section">
+        <b>NAMA PEMBELI :</b>
+        <div id="outPembeli" class="kotak"></div>
+        
+        <b>NAMA REPACK :</b>
+        <div id="outRepack" class="kotak"></div>
+        
+        <div class="garis"></div>
+        
+        <b>ISI :</b>
+        <div id="outIsi" class="kotak">
+            <ul id="listBarang"></ul>
+        </div>
+    </div>
+</div>
+
+<!-- Tombol Kembali jika ingin input ulang -->
+<button id="btnKembali" class="btn-kembali" onclick="kembaliKeForm()">KEMBALI KE INPUT</button>
+
+<script>
+function buatLabel() {
+    let pembeli = document.getElementById("pembeli").value;
+    let repack = document.getElementById("repack").value;
+    let isi = document.getElementById("isi").value;
+
+    if(isi.trim() == "") {
+        alert("Isi barang tidak boleh kosong!");
+        return;
+    }
+
+    document.getElementById("outPembeli").innerText = pembeli;
+    document.getElementById("outRepack").innerText = repack;
+
+    let barang = isi.split("\n");
+    let listHtml = "";
+    for(let i = 0; i < barang.length; i++) {
+        if(barang[i].trim() != "") {
+            listHtml += "<li>" + barang[i] + "</li>";
+        }
+    }
+    document.getElementById("listBarang").innerHTML = listHtml;
+
+    // Sembunyikan form, munculkan label
+    document.getElementById("inputArea").style.display = "none";
+    document.getElementById("hasilLabel").style.display = "block";
+    document.getElementById("btnKembali").style.display = "block";
+    document.body.style.backgroundColor = "#fff";
+
+    // Memicu perintah cetak sistem yang membawa sinyal "End of Document" untuk Auto-Cut
+    setTimeout(() => {
+        window.print();
+    }, 500);
+}
+
+function kembaliKeForm() {
+    document.getElementById("inputArea").style.display = "block";
+    document.getElementById("hasilLabel").style.display = "none";
+    document.getElementById("btnKembali").style.display = "none";
+    document.body.style.backgroundColor = "#f0f0f0";
+}
+</script>
+
+</body>
+</html>
